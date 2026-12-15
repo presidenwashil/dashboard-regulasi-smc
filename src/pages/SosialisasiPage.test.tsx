@@ -79,7 +79,7 @@ describe("SosialisasiPage with the mock Adapter", () => {
     const progressButton = await within(row!).findByRole("button", { name: /0 \/ 3 karyawan/i });
     await user.click(progressButton);
 
-    expect(await screen.findByText("Download PDF Rekap")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Lihat PDF Rekap/ })).toBeInTheDocument();
     expect(screen.getByText("SPO Data Entry Data Casemix")).toBeInTheDocument();
   });
 

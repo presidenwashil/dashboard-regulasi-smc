@@ -137,7 +137,8 @@ describe("mock fidelity: role gates and session handling", () => {
 
     const pdf = await api.generateSosialisasiPdf(sesi, 3);
     expect(pdf.filename).toContain("Rekap-Sosialisasi-");
-    expect(pdf.base64).toContain("rekap:");
+    expect(pdf.base64.startsWith("JVBER")).toBe(true);
+    expect(() => atob(pdf.base64)).not.toThrow();
   });
 
   it("flags unknown or logged-out sessions as expired on protected calls", async () => {

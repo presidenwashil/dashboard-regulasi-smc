@@ -685,9 +685,53 @@ export function createMockBackend(seedInput: MockSeed = defaultMockSeed()): Mock
       if (!detail.success) return { success: false, message: "Gagal membuat PDF." };
       const totalRead = detail.data!.sudah.length;
       const safeName = String(detail.data!.judul).replace(/[^a-zA-Z0-9]+/g, "_").substring(0, 50);
+
+      // Minimal valid PDF payload (base64) so the UI can preview/download in dev.
+      const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      const lines = [
+        { text: "Rekap Sosialisasi Dokumen", size: 14, dy: 0 },
+        { text: `Judul: ${String(detail.data!.judul)}`, size: 10, dy: -24 },
+        { text: `Progres: ${totalRead} / ${detail.data!.totalUser} karyawan`, size: 10, dy: -16 },
+        { text: `Sudah baca: ${totalRead}`, size: 10, dy: -16 },
+      ];
+      const content = [
+        "BT",
+        ...lines.map((line, i) =>
+          i === 0
+            ? `/F1 ${line.size} Tf 40 120 Td (${esc(line.text)}) Tj`
+            : `/F1 ${line.size} Tf 0 ${line.dy} Td (${esc(line.text)}) Tj`,
+        ),
+        "ET",
+      ].join("\n");
+
+      const objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 180] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+        `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+      ];
+
+      let pdf = "%PDF-1.1\n";
+      const offsets: number[] = [0];
+      for (let i = 0; i < objects.length; i++) {
+        offsets.push(pdf.length);
+        pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+      }
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += "0000000000 65535 f \n";
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      const bytes = new TextEncoder().encode(pdf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]!);
       return {
         success: true,
-        base64: `rekap:${safeName}:${totalRead}/${detail.data!.totalUser}`,
+        base64: btoa(bin),
         filename: `Rekap-Sosialisasi-${safeName}.pdf`,
       };
     },
