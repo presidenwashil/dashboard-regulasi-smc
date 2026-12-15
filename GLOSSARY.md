@@ -91,11 +91,11 @@ the first confirmation.
 
 **Progress Sosialisasi**:
 For one Dokumen: how many active Users have (sudah baca) and haven't (belum baca)
-sent a Sosialisasi record.
+sent a Sosialisasi record. Available to every Approved User.
 
 **Rekap**:
-An Admin-facing summary of Progress Sosialisasi — the sudah/belum breakdown per
-Dokumen, and the printable PDF version of it.
+A per-Dokumen summary of Progress Sosialisasi — the sudah/belum breakdown per
+Dokumen, and the printable PDF version of it. Available to every Approved User.
 
 **Progress Sosialisasi User**:
 The per-User compliance screen — for every Approved User, how many Active Dokumen

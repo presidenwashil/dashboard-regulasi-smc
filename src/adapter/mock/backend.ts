@@ -631,7 +631,7 @@ export function createMockBackend(seedInput: MockSeed = defaultMockSeed()): Mock
     },
 
     getSosialisasiDetail(token: string, docRowIndex: unknown) {
-      const access = requireAdmin(token);
+      const access = requireSession(token);
       if (!access.user) return access.response;
       const docIndex = Number(docRowIndex);
       const doc = seed.documents[docIndex - 2];
@@ -675,7 +675,7 @@ export function createMockBackend(seedInput: MockSeed = defaultMockSeed()): Mock
     },
 
     generateSosialisasiPdf(token: string, docRowIndex: unknown) {
-      const access = requireAdmin(token);
+      const access = requireSession(token);
       if (!access.user) return access.response;
       const docIndex = Number(docRowIndex);
       const detail = this.getSosialisasiDetail(token, docIndex) as {
