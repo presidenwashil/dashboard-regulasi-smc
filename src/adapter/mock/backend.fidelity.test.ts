@@ -127,9 +127,11 @@ describe("mock fidelity: role gates and session handling", () => {
     await expect(api.resetUserPassword(sesi, 5, "pw")).rejects.toThrow("Akses ditolak.");
   });
 
-  it("restricts the global sosialisasi audit summary, detail, and Rekap PDF to Admin", async () => {
+  it("allows a User account to read the sosialisasi summary but still denies detail and Rekap PDF", async () => {
     const sesi = await farah();
-    await expect(api.getSosialisasiSummary(sesi)).rejects.toThrow("Akses ditolak.");
+    const summary = await api.getSosialisasiSummary(sesi);
+    expect(summary.totalUser).toBe(3);
+    expect(summary.approvedUsers.map((u) => u.nrp).sort()).toEqual(["0042", "0987", "admin01"]);
     await expect(api.getSosialisasiDetail(sesi, 3)).rejects.toThrow("Akses ditolak.");
     await expect(api.generateSosialisasiPdf(sesi, 3)).rejects.toThrow("Akses ditolak.");
   });

@@ -69,7 +69,7 @@ function getMyReadDocs_(token) {
 }
 
 function getSosialisasiSummary_(token) {
-  var auth = requireCurrentAdmin_(token);
+  var auth = requireAccess_(token);
   if (auth.error) return auth.error;
 
   try {

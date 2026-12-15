@@ -38,7 +38,7 @@ const TABS: TabDef[] = [
   { id: 'form', label: 'Input Dokumen Baru', icon: 'ph-file-plus' },
   { id: 'approval', label: 'Approval User', icon: 'ph-user-check', adminOnly: true },
   { id: 'master-organisasi', label: 'Master Organisasi', icon: 'ph-buildings', adminOnly: true },
-  { id: 'progress-sosialisasi', label: 'Progress Sosialisasi User', icon: 'ph-users-three', adminOnly: true },
+  { id: 'progress-sosialisasi', label: 'Progress Sosialisasi User', icon: 'ph-users-three' },
 ];
 
 type AppProps = {
