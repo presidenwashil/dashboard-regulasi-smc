@@ -60,6 +60,29 @@ describe("SosialisasiPage with the mock Adapter", () => {
     expect(await within(unreadRow!).findByText("Sudah Dibaca")).toBeInTheDocument();
   });
 
+  it("shows document progress detail and Rekap PDF action to a non-admin approved user", async () => {
+    const user = userEvent.setup();
+    const api = createApi(createMockBackend());
+    const session = await api.loginUser("0042", "demo-farah");
+    const docs = await api.getAllData(session);
+
+    render(
+      <AdapterProvider api={api}>
+        <SosialisasiPage docs={docs} session={session} notify={vi.fn()} onEdit={vi.fn()} />
+      </AdapterProvider>,
+    );
+
+    const table = await screen.findByRole("table");
+    const row = (await within(table).findByText("SPO Data Entry Data Casemix")).closest("tr");
+    expect(row).not.toBeNull();
+
+    const progressButton = await within(row!).findByRole("button", { name: /0 \/ 3 karyawan/i });
+    await user.click(progressButton);
+
+    expect(await screen.findByRole("button", { name: /Lihat PDF Rekap/ })).toBeInTheDocument();
+    expect(screen.getByText("SPO Data Entry Data Casemix")).toBeInTheDocument();
+  });
+
   it("sorts the document list and resets shared pagination when its year filter changes", async () => {
     const user = userEvent.setup();
     const api = createApi(createMockBackend());

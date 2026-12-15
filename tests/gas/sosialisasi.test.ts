@@ -217,20 +217,17 @@ describe('getSosialisasiSummary (seam: fungsi publik)', () => {
     expect(counted).toHaveLength(1);
   });
 
-  it('menolak User non-Admin agar riwayat global hanya dapat diakses Admin', () => {
+  it('menerima Sesi User non-Admin dengan data yang sama seperti Admin', () => {
     const { rows, first } = duplicateReadFixture();
     const { ctx } = setup({ users: approvedUsers(), sosialisasi: rows });
     putSession(ctx, 'sesi-admin', { nrp: 'admin01', role: 'Admin', nama: 'Admin Utama' });
     putSession(ctx, 'sesi-farah', { nrp: '0042', role: 'User', nama: 'Farah' });
 
-    expect(ctx.getSosialisasiSummary('sesi-admin')).toMatchObject({
-      success: true,
-      readMap: { '2': { '0042': first.getTime() } },
-    });
-    expect(ctx.getSosialisasiSummary('sesi-farah')).toEqual({
-      success: false,
-      message: 'Akses ditolak.',
-    });
+    const result = ctx.getSosialisasiSummary('sesi-farah');
+
+    expect(result).toEqual(ctx.getSosialisasiSummary('sesi-admin'));
+    expect(result).toMatchObject({ success: true, totalUser: 2 });
+    expect(result.readMap['2']).toEqual({ '0042': first.getTime() });
   });
 });
 
@@ -325,15 +322,16 @@ describe('buildSosialisasiDetail_ via getSosialisasiDetail (seam: fungsi publik)
     expect(data.belum.map((user: { nrp: string }) => user.nrp)).not.toContain('0042');
   });
 
-  it('menolak Sesi User non-Admin dengan pesan Akses ditolak.', () => {
-    const { rows } = duplicateReadFixture();
+  it('menerima Sesi User non-Admin untuk detail per-dokumen (data sama seperti Admin)', () => {
+    const { rows, first } = duplicateReadFixture();
     const { ctx } = setup({ users: approvedUsers(), sosialisasi: rows });
+    putSession(ctx, 'sesi-admin', { nrp: 'admin01', role: 'Admin', nama: 'Admin Utama' });
     putSession(ctx, 'sesi-farah', { nrp: '0042', role: 'User', nama: 'Farah' });
 
-    expect(ctx.getSosialisasiDetail('sesi-farah', 2)).toEqual({
-      success: false,
-      message: 'Akses ditolak.',
-    });
+    const result = ctx.getSosialisasiDetail('sesi-farah', 2);
+
+    expect(result).toEqual(ctx.getSosialisasiDetail('sesi-admin', 2));
+    expect(result.data.sudah[0]).toMatchObject({ nrp: '0042', waktu: first.getTime() });
   });
 });
 

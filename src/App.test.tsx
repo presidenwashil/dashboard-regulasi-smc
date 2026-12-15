@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 describe("App adapter and Sesi lifecycle", () => {
-  it("limits the global User progress view to Admin", async () => {
+  it("shows the User progress view to Admin and to a User, rendering the real summary table", async () => {
     const user = userEvent.setup();
     const backend = createMockBackend();
     const adminApi = createApi(backend);
@@ -44,8 +44,13 @@ describe("App adapter and Sesi lifecycle", () => {
     await user.type(screen.getByLabelText("Password"), "demo-farah");
     await user.click(screen.getByRole("button", { name: "Masuk" }));
 
-    expect(screen.queryByRole("button", { name: /Progress Sosialisasi User/ })).not.toBeInTheDocument();
+    const progressTab = await screen.findByRole("button", { name: /Progress Sosialisasi User/ });
     expect(screen.queryByRole("button", { name: /Master Organisasi/ })).not.toBeInTheDocument();
+    await user.click(progressTab);
+
+    const userTable = await screen.findByRole("table");
+    expect(within(userTable).getByText("Budi")).toBeInTheDocument();
+    expect(within(userTable).getByText("0987")).toBeInTheDocument();
   });
 
   it("persists the Sesi returned by the injected mock adapter after login", async () => {

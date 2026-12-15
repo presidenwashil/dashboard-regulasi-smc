@@ -69,7 +69,7 @@ function getMyReadDocs_(token) {
 }
 
 function getSosialisasiSummary_(token) {
-  var auth = requireCurrentAdmin_(token);
+  var auth = requireAccess_(token);
   if (auth.error) return auth.error;
 
   try {
@@ -166,7 +166,7 @@ function buildSosialisasiDetail_(docRowIndex) {
 }
 
 function getSosialisasiDetail_(token, docRowIndex) {
-  var auth = requireCurrentAdmin_(token);
+  var auth = requireAccess_(token);
   if (auth.error) return auth.error;
 
   try {
@@ -216,7 +216,7 @@ function listSosialisasiDuplicates_() {
   return result;
 }
 function generateSosialisasiPdf_(token, docRowIndex) {
-  var auth = requireCurrentAdmin_(token);
+  var auth = requireAccess_(token);
   if (auth.error) return auth.error;
 
   try {

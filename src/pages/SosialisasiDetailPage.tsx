@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAdapter } from '../adapter/context';
 import { fmtWaktu } from '../utils';
 import type { Sesi, SosialisasiDetailData, SosialisasiPerson } from '../adapter/types';
-import { DataTable } from '../components/Shared';
+import { DataTable, Modal } from '../components/Shared';
 import type { DataTableColumn, Notify } from '../components/Shared';
 
 interface Props {
@@ -14,12 +14,14 @@ interface Props {
 
 type Tab = 'sudah' | 'belum';
 type ReaderRow = SosialisasiPerson & { no: number };
+type PdfPreview = { url: string; filename: string };
 
 export default function SosialisasiDetailPage({ docId, sesi, notify, onBack }: Props) {
   const api = useAdapter();
   const [data, setData] = useState<SosialisasiDetailData | null>(null);
   const [tab, setTab] = useState<Tab>('sudah');
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfPreview, setPdfPreview] = useState<PdfPreview | null>(null);
   const rows = useMemo(() => {
     const list = tab === 'sudah' ? data?.sudah ?? [] : data?.belum ?? [];
     return list.map((person, index) => ({ ...person, no: index + 1 }));
@@ -31,23 +33,44 @@ export default function SosialisasiDetailPage({ docId, sesi, notify, onBack }: P
       .catch((e: Error) => notify(e.message, true));
   }, [api, sesi, docId, notify]);
 
-  const downloadPdf = async () => {
+  useEffect(() => {
+    return () => {
+      if (pdfPreview) URL.revokeObjectURL(pdfPreview.url);
+    };
+  }, [pdfPreview]);
+
+  const closePdfPreview = () => {
+    if (pdfPreview) URL.revokeObjectURL(pdfPreview.url);
+    setPdfPreview(null);
+  };
+
+  const openPdfPreview = async () => {
     setPdfBusy(true);
     try {
       const rekap = await api.generateSosialisasiPdf(sesi, docId);
       const bytes = Uint8Array.from(atob(rekap.base64), (c) => c.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: rekap.filename });
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      notify('PDF rekap berhasil diunduh.');
+      setPdfPreview((current) => {
+        if (current) URL.revokeObjectURL(current.url);
+        return { url, filename: rekap.filename };
+      });
     } catch (e) {
       notify((e as Error).message, true);
     } finally {
       setPdfBusy(false);
     }
+  };
+
+  const downloadPdf = () => {
+    if (!pdfPreview) return;
+    const a = Object.assign(document.createElement('a'), {
+      href: pdfPreview.url,
+      download: pdfPreview.filename,
+    });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    notify('PDF rekap berhasil diunduh.');
   };
 
   if (!data) {
@@ -89,11 +112,11 @@ export default function SosialisasiDetailPage({ docId, sesi, notify, onBack }: P
             <p className="text-sm text-gray-400 mt-1">Nomor: {data.nomor || '-'}</p>
           </div>
           <button
-            onClick={downloadPdf}
+            onClick={openPdfPreview}
             disabled={pdfBusy}
             className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-lg disabled:opacity-60"
           >
-            <i className="ph ph-file-pdf text-lg" /> {pdfBusy ? 'Membuat PDF...' : 'Download PDF Rekap'}
+            <i className="ph ph-file-pdf text-lg" /> {pdfBusy ? 'Membuat PDF...' : 'Lihat PDF Rekap'}
           </button>
         </div>
 
@@ -123,6 +146,40 @@ export default function SosialisasiDetailPage({ docId, sesi, notify, onBack }: P
         getRowKey={(person) => person.nrp}
         emptyMessage={tab === 'sudah' ? 'Belum ada yang membaca.' : 'Semua karyawan sudah membaca.'}
       />
+
+      <Modal open={!!pdfPreview} onClose={closePdfPreview} maxW="max-w-5xl">
+        <div className="bg-gray-900/60 px-6 py-4 border-b border-gray-700 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="font-bold text-gray-100 text-lg flex items-center gap-2">
+              <i className="ph ph-file-pdf text-cyan-400 text-2xl" /> Preview Rekap PDF
+            </h3>
+            <p className="text-xs text-gray-400 mt-1 truncate">{pdfPreview?.filename}</p>
+          </div>
+          <button onClick={closePdfPreview} className="text-gray-400 hover:text-gray-200 text-sm font-semibold">
+            Tutup
+          </button>
+        </div>
+        <div className="p-4 bg-gray-950/40">
+          {pdfPreview && (
+            <iframe
+              title="Preview Rekap PDF"
+              src={pdfPreview.url}
+              className="w-full h-[70vh] rounded-xl border border-gray-700 bg-white"
+            />
+          )}
+        </div>
+        <div className="bg-gray-900/40 px-6 py-4 flex justify-end gap-3 border-t border-gray-700">
+          <button onClick={closePdfPreview} className="px-4 py-2 rounded-xl text-sm font-semibold text-gray-300 hover:bg-gray-700">
+            Batal
+          </button>
+          <button
+            onClick={downloadPdf}
+            className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-lg"
+          >
+            <i className="ph ph-download-simple text-lg" /> Download PDF
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
