@@ -322,15 +322,16 @@ describe('buildSosialisasiDetail_ via getSosialisasiDetail (seam: fungsi publik)
     expect(data.belum.map((user: { nrp: string }) => user.nrp)).not.toContain('0042');
   });
 
-  it('menolak Sesi User non-Admin dengan pesan Akses ditolak.', () => {
-    const { rows } = duplicateReadFixture();
+  it('menerima Sesi User non-Admin untuk detail per-dokumen (data sama seperti Admin)', () => {
+    const { rows, first } = duplicateReadFixture();
     const { ctx } = setup({ users: approvedUsers(), sosialisasi: rows });
+    putSession(ctx, 'sesi-admin', { nrp: 'admin01', role: 'Admin', nama: 'Admin Utama' });
     putSession(ctx, 'sesi-farah', { nrp: '0042', role: 'User', nama: 'Farah' });
 
-    expect(ctx.getSosialisasiDetail('sesi-farah', 2)).toEqual({
-      success: false,
-      message: 'Akses ditolak.',
-    });
+    const result = ctx.getSosialisasiDetail('sesi-farah', 2);
+
+    expect(result).toEqual(ctx.getSosialisasiDetail('sesi-admin', 2));
+    expect(result.data.sudah[0]).toMatchObject({ nrp: '0042', waktu: first.getTime() });
   });
 });
 

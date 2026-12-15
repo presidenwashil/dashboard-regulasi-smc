@@ -29,7 +29,6 @@ interface Props {
 
 export default function SosialisasiPage({ docs, session, notify, onEdit }: Props) {
   const api = useAdapter();
-  const isAdmin = session.user.role === 'Admin';
 
   const [readIds, setReadIds] = useState<number[]>([]);
   const [summary, setSummary] = useState<SosialisasiSummaryData | null>(null);
@@ -42,10 +41,8 @@ export default function SosialisasiPage({ docs, session, notify, onEdit }: Props
 
   const loadRead = useCallback(async () => {
     setReadIds(await api.getMyReadDocs(session));
-    if (isAdmin) {
-      setSummary(await api.getSosialisasiSummary(session));
-    }
-  }, [api, session, isAdmin]);
+    setSummary(await api.getSosialisasiSummary(session));
+  }, [api, session]);
 
   const updateFilter = (patch: Partial<Filter>) => {
     setFilter((f) => ({ ...f, ...patch }));
@@ -205,7 +202,7 @@ export default function SosialisasiPage({ docs, session, notify, onEdit }: Props
         );
       },
     },
-    ...(isAdmin ? [{
+    {
       key: 'progres',
       label: 'Progres Sosialisasi',
       render: (d: Dokumen) => {
@@ -219,7 +216,7 @@ export default function SosialisasiPage({ docs, session, notify, onEdit }: Props
           <span className="text-gray-500 text-xs">-</span>
         );
       },
-    }] : []),
+    },
     {
       key: 'aksi',
       label: 'Aksi',
