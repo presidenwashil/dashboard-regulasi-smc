@@ -44,10 +44,9 @@ interface DashboardPageProps {
   docs: Dokumen[];
   sesi: Sesi;
   notify: Notify;
-  onGoSosialisasi: () => void;
 }
 
-export default function DashboardPage({ docs, sesi, notify, onGoSosialisasi }: DashboardPageProps) {
+export default function DashboardPage({ docs, sesi, notify }: DashboardPageProps) {
   const api = useAdapter();
   const [stats, setStats] = useState<UserStatsData | null>(null);
 
@@ -107,31 +106,14 @@ export default function DashboardPage({ docs, sesi, notify, onGoSosialisasi }: D
             </Card>
           </div>
 
-          <div className="bg-linear-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl p-6 shadow-lg flex flex-col items-center justify-center text-center gap-2">
-            <i className="ph ph-book-open-check text-4xl text-cyan-400" />
-            <p className="text-sm text-gray-400">Lihat status baca dokumen per karyawan dan progres sosialisasi</p>
-            <button onClick={onGoSosialisasi} className="mt-1 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold px-5 py-2 rounded-xl transition-colors">
-              Sosialisasi Dokumen →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-gray-700 pt-6">
-        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <i className="ph ph-users-three text-cyan-500 text-lg" /> Statistik User
-        </h3>
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-          <div className="xl:col-span-1">
-            <div className="bg-linear-to-br from-gray-800 to-gray-900 border border-purple-500/30 rounded-2xl p-6 shadow-[0_0_20px_rgba(139,92,246,0.15)] flex flex-col items-center justify-center text-center relative overflow-hidden h-full min-h-36">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="bg-linear-to-br from-gray-800 to-gray-900 border border-purple-500/30 rounded-2xl p-6 shadow-[0_0_20px_rgba(139,92,246,0.15)] flex flex-col items-center justify-center text-center relative overflow-hidden h-full min-h-56">
               <i className="ph ph-users-three absolute -right-4 -bottom-4 text-8xl text-purple-500 opacity-10" />
               <h3 className="text-gray-400 font-semibold mb-1 z-10">Total User Aktif</h3>
               <span className="text-6xl font-black z-10 text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-pink-500">
                 {stats?.totalUser ?? 0}
               </span>
             </div>
-          </div>
-          <div className="xl:col-span-3 grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card title="User per Bidang">
               <div className="relative h-56">
                 <Bar data={ds(userBidang.map((x) => x[0]), userBidang.map((x) => x[1]), '#8b5cf6')} options={barOpt} />
