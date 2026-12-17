@@ -204,7 +204,7 @@ export default function App({ createAdapter = createDefaultAppApi }: AppProps) {
       </nav>
 
       {tab === 'dashboard' && (
-        <DashboardPage docs={docs} sesi={session} notify={notify} onGoSosialisasi={() => goTab('sosialisasi')} />
+        <DashboardPage docs={docs} sesi={session} notify={notify} />
       )}
       {tab === 'sosialisasi' && (
         <SosialisasiPage docs={docs} session={session} notify={notify} onEdit={goEdit} />
